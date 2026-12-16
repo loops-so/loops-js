@@ -130,6 +130,7 @@ interface EventSuccessResponse {
 
 interface TransactionalSuccess {
   success: true;
+  emailId: string;
 }
 
 interface TransactionalError {

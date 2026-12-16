@@ -657,7 +657,7 @@ describe("LoopsClient", () => {
           ],
         },
       };
-      const mockResponse = { success: true };
+      const mockResponse = { success: true, emailId: "email_123" };
 
       global.fetch = jest.fn().mockResolvedValue({
         ok: true,
@@ -666,6 +666,7 @@ describe("LoopsClient", () => {
 
       const result = await client.sendTransactionalEmail(emailData);
 
+      expect(result.emailId).toBe(mockResponse.emailId);
       expect(result).toEqual(mockResponse);
       expect(fetch).toHaveBeenCalledWith(
         expect.stringContaining("v1/transactional"),

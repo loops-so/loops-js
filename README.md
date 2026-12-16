@@ -901,9 +901,12 @@ const resp = await loops.sendTransactionalEmail({
 
 #### Response
 
+Save `emailId` to match the queued message to [webhook events](https://loops.so/docs/webhooks). A successful response confirms that Loops queued the email. Delivery is a separate event.
+
 ```json
 {
-  "success": true
+  "success": true,
+  "emailId": "cmxjabifo00060i0y8he7goyz"
 }
 ```
 
