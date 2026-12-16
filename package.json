@@ -1,5 +1,6 @@
 {
   "name": "loops",
+  "description": "Official Loops SDK for JavaScript and TypeScript. Send transactional email, trigger workflows from product events and prepare marketing campaigns.",
   "version": "8.1.0",
   "author": "Dan Rowden <dan@loops.so>",
   "license": "MIT",

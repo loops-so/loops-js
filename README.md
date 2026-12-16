@@ -2,9 +2,9 @@
 
 ## Introduction
 
-This is the official JavaScript SDK for [Loops](https://loops.so), with full TypeScript support.
+Use the official [Loops](https://loops.so) SDK for JavaScript and TypeScript to send transactional email, trigger workflows from product events and prepare marketing campaigns with one API.
 
-It lets you easily integrate with the Loops API in any JavaScript project.
+Send a receipt without creating a marketing contact. For subscribers, use a contact property to stop a workflow when their plan changes. Your team can edit the emails and delays in Loops.
 
 ## Installation
 
@@ -20,9 +20,48 @@ You will need a Loops API key to use the package.
 
 In your Loops account, go to the [API Settings page](https://app.loops.so/settings?page=api) and click "Generate key".
 
-Copy this key and save it in your application code (for example as `LOOPS_API_KEY` in an `.env` file).
+Store it in a server-side environment variable such as `LOOPS_API_KEY`. Keep it out of client bundles and source control.
 
-See the API documentation to learn more about [rate limiting](https://loops.so/docs/api-reference#rate-limiting) and [error handling](https://loops.so/docs/api-reference#debugging).
+See the API documentation to learn more about [rate limiting](https://loops.so/docs/api-reference/intro#rate-limiting) and [error handling](https://loops.so/docs/api-reference/intro#debugging).
+
+## Send a receipt and update a subscriber's plan
+
+These are independent operations. For the receipt, publish a [transactional template](https://loops.so/docs/transactional) with a text variable named `orderId`. Pass the template ID as `receiptId`. For the plan change, use an existing subscriber's `userId` and create the `planChanged` event and the text contact property `plan` first.
+
+```typescript
+import { LoopsClient } from "loops";
+
+export function createMail(apiKey: string, receiptId: string) {
+  const loops = new LoopsClient(apiKey);
+
+  return {
+    receipt(email: string, orderId: string, requestId: string) {
+      return loops.sendTransactionalEmail({
+        transactionalId: receiptId,
+        email,
+        addToAudience: false,
+        dataVariables: { orderId },
+        headers: { "Idempotency-Key": requestId },
+      });
+    },
+
+    changePlan(userId: string, plan: string, requestId: string) {
+      return loops.sendEvent({
+        userId,
+        eventName: "planChanged",
+        contactProperties: { plan },
+        headers: { "Idempotency-Key": requestId },
+      });
+    },
+  };
+}
+```
+
+Call `createMail` on the server with the API key and template ID. Await the returned methods and handle errors as shown under [Usage](#usage).
+
+- **Retries.** Store a distinct request ID with each logical operation. Reuse it with the same payload if you retry that operation. Use different IDs for the receipt and the event. Keys have a 100-character limit and a 24-hour window. A duplicate-key `409` means the key was used. Reconcile uncertain outcomes before sending again.
+- **Workflow timing.** Start a [workflow](https://loops.so/docs/workflows) on `planChanged`. To remind only trial subscribers, filter for `plan` equal to `trial` and set **Filter scope** to **All following nodes**. Updating the property to `paid` makes the contact ineligible at the next check. An update that arrives late cannot recall a queued email.
+- **Campaigns.** Use [createCampaign](#createcampaign) for a draft. Review and schedule the send in Loops.
 
 ## Usage
 
@@ -757,7 +796,7 @@ If your account has no mailing lists, an empty list will be returned.
 
 ### sendEvent()
 
-Send an event to trigger an email in Loops. [Read more about events](https://loops.so/docs/events)
+Send a product event to start a workflow. Use `contactProperties` for values that should persist on the contact and `eventProperties` for values specific to this occurrence. [Read more about events](https://loops.so/docs/events)
 
 [API Reference](https://loops.so/docs/api-reference/send-event)
 
@@ -841,7 +880,7 @@ HTTP 400 Bad Request
 
 ### sendTransactionalEmail()
 
-Send a transactional email to a contact. [Learn about sending transactional email](https://loops.so/docs/transactional/guide)
+Send a published transactional template to an email address. The recipient does not need to be a marketing contact. [Learn about sending transactional email](https://loops.so/docs/transactional)
 
 [API Reference](https://loops.so/docs/api-reference/send-transactional-email)
 

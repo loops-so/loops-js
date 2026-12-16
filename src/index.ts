@@ -1825,7 +1825,7 @@ class LoopsClient {
   }
 
   /**
-   * Send an event.
+   * Send a product event. Use contactProperties for state that a workflow should check again later.
    *
    * @param {Object} params
    * @param {string} [params.email] The email address of the contact.
@@ -1884,13 +1884,13 @@ class LoopsClient {
   }
 
   /**
-   * Send a transactional email.
+   * Queue a published transactional template and return its email ID.
    *
    * @param {Object} params
    * @param {string} params.transactionalId The ID of the transactional email to send.
    * @param {string} params.email The email address of the recipient.
    * @param {boolean} [params.addToAudience] Create a contact in your audience using the provided email address (if one doesn't already exist).
-   * @param {Object} [params.dataVariables] Data variables as defined by the transational email template.
+   * @param {Object} [params.dataVariables] Data variables as defined by the transactional email template.
    * @param {Object[]} [params.attachments] File(s) to be sent along with the email message.
    * @param {Object} [params.headers] Additional headers to send with the request.
    *
