@@ -375,9 +375,10 @@ interface WebhookEventPayloads {
      */
     campaignName: string;
     /**
-     * The mailing lists the campaign was sent to, if any.
+     * The mailing lists the campaign was sent to. The list is empty when
+     * the campaign was not sent to a mailing list.
      */
-    mailingLists?: MailingList[];
+    mailingLists: MailingList[];
   };
   /**
    * Sent when a workflow email is sent to a contact.
@@ -392,9 +393,10 @@ interface WebhookEventPayloads {
      */
     loopName: string;
     /**
-     * The mailing lists the workflow was sent to, if any.
+     * The mailing lists the workflow was sent to. The list is empty when
+     * the workflow was not sent to a mailing list.
      */
-    mailingLists?: MailingList[];
+    mailingLists: MailingList[];
   };
   /**
    * Sent when a transactional email is sent.
@@ -448,9 +450,9 @@ interface WebhookEventPayloads {
    */
   "testing.testEvent": {
     /**
-     * The test message, `"test"`.
+     * The test message. It is always `"test"`.
      */
-    message: string;
+    message: "test";
   };
 }
 

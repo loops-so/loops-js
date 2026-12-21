@@ -62,6 +62,7 @@ describe("WebhookEvent", () => {
         email,
         campaignId: "campaign-id",
         campaignName: "News",
+        mailingLists: [],
       },
       {
         ...common,
@@ -170,11 +171,42 @@ describe("WebhookEvent", () => {
       campaignId: "campaign-id",
       contactIdentity,
       email,
+      mailingLists: [],
     } as const;
     // @ts-expect-error Sent campaign events require their campaign name.
     const incomplete: WebhookEvent = namelessCampaign;
+    const campaignWithoutLists = {
+      ...common,
+      eventName: "campaign.email.sent",
+      campaignId: "campaign-id",
+      campaignName: "News",
+      contactIdentity,
+      email,
+    } as const;
+    // @ts-expect-error Sent campaign events always include their mailing lists.
+    const noCampaignLists: WebhookEvent = campaignWithoutLists;
+    const workflowWithoutLists = {
+      ...common,
+      eventName: "loop.email.sent",
+      loopId: "loop-id",
+      loopName: "Welcome",
+      contactIdentity,
+      email,
+    } as const;
+    // @ts-expect-error Sent workflow events always include their mailing lists.
+    const noWorkflowLists: WebhookEvent = workflowWithoutLists;
+    const otherTestMessage = {
+      ...common,
+      eventName: "testing.testEvent",
+      message: "hello",
+    } as const;
+    // @ts-expect-error The test event message is always "test".
+    const wrongMessage: WebhookEvent = otherTestMessage;
     expect(invalidSource).toBeDefined();
     expect(incomplete).toBeDefined();
+    expect(noCampaignLists).toBeDefined();
+    expect(noWorkflowLists).toBeDefined();
+    expect(wrongMessage).toBeDefined();
   });
 
   it("keeps known contact field types next to custom properties", () => {
