@@ -190,7 +190,7 @@ interface MailingList {
   description: string | null;
   /**
    * Whether the mailing list is public (`true`) or private (`false`).
-   * @see https://loops.so/docs/contacts/mailing-lists#list-visibility
+   * @see https://loops.so/docs/contacts/mailing-lists#list-types
    */
   isPublic: boolean;
 }

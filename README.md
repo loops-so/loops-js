@@ -245,6 +245,8 @@ Error handling is done through the `APIError` class, which provides `statusCode`
 ```json
 HTTP 401 Unauthorized
 {
+  "success": false,
+  "message": "Invalid API key",
   "error": "Invalid API key"
 }
 ```
@@ -301,6 +303,14 @@ HTTP 400 Bad Request
 {
   "success": false,
   "message": "An error message here."
+}
+```
+
+```json
+HTTP 409 Conflict
+{
+  "success": false,
+  "message": "Email is already in your audience."
 }
 ```
 
@@ -914,7 +924,12 @@ HTTP 400 Bad Request
 {
   "success": false,
   "path": "dataVariables",
-  "message": "There are required fields for this email. You need to include a 'dataVariables' object with the required fields."
+  "message": "Missing 'dataVariables' object.",
+  "error": {
+    "path": "dataVariables",
+    "message": "Missing 'dataVariables' object."
+  },
+  "transactionalId": "clfq6dinn000yl70fgwwyp82l"
 }
 ```
 
@@ -922,9 +937,11 @@ HTTP 400 Bad Request
 HTTP 400 Bad Request
 {
   "success": false,
+  "path": "dataVariables",
+  "message": "Missing required data variable(s): loginUrl.",
   "error": {
     "path": "dataVariables",
-    "message": "Missing required fields: login_url"
+    "message": "Missing required data variable(s): loginUrl."
   },
   "transactionalId": "clfq6dinn000yl70fgwwyp82l"
 }
@@ -2158,7 +2175,7 @@ Error handling is done through the `APIError` class, which provides `statusCode`
 
 ### updateCampaign()
 
-Update a draft campaign's name, group, audience, or scheduling. At least one field must be provided. Campaigns can only be updated while in draft status.
+Update a campaign's name, group, audience, or scheduling. At least one field must be provided. Once a campaign leaves draft status, only its name and group can be updated.
 
 [API Reference](https://loops.so/docs/api-reference/update-campaign)
 
@@ -2207,8 +2224,7 @@ Error handling is done through the `APIError` class, which provides `statusCode`
 ```json
 HTTP 409 Conflict
 {
-  "success": false,
-  "message": "Campaign is not in draft status."
+  "message": "Only name and campaignGroupId can be updated once a campaign has been sent. Current status: Sent. Not editable: mailingListId."
 }
 ```
 
@@ -2257,7 +2273,7 @@ Error handling is done through the `APIError` class, which provides `statusCode`
 
 ### updateEmailMessage()
 
-Update fields on an email message (subject, preview text, sender, LMX content). The campaign must be in draft status. Supply `expectedRevisionId` matching the current `contentRevisionId` — the server rejects mismatched revisions with 409.
+Update fields on an email message (subject, preview text, sender, LMX content). A campaign must be in draft status and a workflow must not be sending. Only the draft message of a transactional email can be edited. Pass the current `contentRevisionId` as `expectedRevisionId`. A missing or outdated revision returns `409`.
 
 [API Reference](https://loops.so/docs/api-reference/update-email-message)
 
@@ -2266,7 +2282,7 @@ Update fields on an email message (subject, preview text, sender, LMX content). 
 | Name                           | Type   | Required | Notes                                                                                                                                          |
 | ------------------------------ | ------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | `emailMessageId`                           | string | Yes      | The ID of the email message.                                                                                                                   |
-| `expectedRevisionId`           | string | No       | The `contentRevisionId` you last fetched. Used for optimistic concurrency.                                                                     |
+| `expectedRevisionId`           | string | Yes      | The `contentRevisionId` you last fetched. Used for optimistic concurrency. The SDK type is optional, but an update fails without it.           |
 | `subject`                      | string | No       | The email subject.                                                                                                                             |
 | `previewText`                  | string | No       | The email preview text.                                                                                                                        |
 | `fromName`                     | string | No       | The sender name.                                                                                                                               |
@@ -2326,8 +2342,7 @@ Error handling is done through the `APIError` class, which provides `statusCode`
 ```json
 HTTP 409 Conflict
 {
-  "success": false,
-  "message": "Content revision ID is stale."
+  "message": "contentRevisionId mismatch. Latest contentRevisionId is clv8g2x4z013yl70s9t0u1v2w. Refetch and retry."
 }
 ```
 
