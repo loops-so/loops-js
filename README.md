@@ -26,6 +26,46 @@ See the API documentation to learn more about [rate limiting](https://loops.so/d
 
 ## Usage
 
+### Send a transactional email
+
+Publish the transactional email in Loops first, then send it with its ID. `dataVariables` must include every variable the email requires.
+
+```javascript
+import { LoopsClient, APIError } from "loops";
+
+const loops = new LoopsClient(process.env.LOOPS_API_KEY);
+
+try {
+  const resp = await loops.sendTransactionalEmail({
+    transactionalId: "clfq6dinn000yl70fgwwyp82l",
+    email: "user@example.com",
+    dataVariables: {
+      loginUrl: "https://example.com/login",
+    },
+  });
+  console.log(resp);
+} catch (error) {
+  if (error instanceof APIError) {
+    console.log(error.statusCode, error.json);
+  } else {
+    throw error;
+  }
+}
+```
+
+A successful response means Loops queued the email:
+
+```json
+{
+  "success": true,
+  "emailId": "cmxjabifo00060i0y8he7goyz"
+}
+```
+
+See [sendTransactionalEmail()](#sendtransactionalemail) for attachments, idempotency keys and error responses.
+
+### Create a contact
+
 ```javascript
 import { LoopsClient, APIError } from "loops";
 
