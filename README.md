@@ -48,6 +48,10 @@ try {
 }
 ```
 
+## Example app
+
+The [Next.js starter with Clerk and Loops](https://github.com/loops-so/nextjs-clerk-loops-starter) uses this SDK to send a welcome email at signup and a reminder three days later if the user hasn't created a project. You can [deploy it from Vercel](https://vercel.com/templates/next.js/onboarding-emails-with-nextjs-clerk-and-loops).
+
 ## Handling rate limits
 
 If you import `RateLimitExceededError` you can check for rate limit issues with your requests.
