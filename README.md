@@ -114,6 +114,38 @@ export async function POST(req) {
 
 See the [webhooks docs](https://loops.so/docs/webhooks) for event payloads and setup.
 
+## Webhook payload types
+
+Import `WebhookEvent` to handle the payloads described in the
+[webhooks guide](https://loops.so/docs/webhooks). Checking `eventName` narrows the
+available fields, and email events also narrow their identifier by `sourceType`.
+
+```typescript
+import type { WebhookEvent } from "loops";
+
+function handleWebhook(event: WebhookEvent) {
+  switch (event.eventName) {
+    case "contact.created":
+      console.log("New contact", event.contact.email);
+      break;
+    case "email.delivered":
+      if (event.sourceType === "transactional") {
+        console.log("Transactional email delivered", event.transactionalId);
+      }
+      break;
+    case "testing.testEvent":
+      console.log(event.message);
+      break;
+  }
+}
+```
+
+These are TypeScript types, not a runtime JSON validator. Call
+[`verifyWebhook`](#verifying-webhooks) first, then assert its result to `WebhookEvent`.
+A type assertion alone does not validate a request.
+Workflow payloads retain the `loop.email.sent`, `loopId`, and `loopName` names for
+compatibility.
+
 ## Default contact properties
 
 Each contact in Loops has a set of default properties. These will always be returned in API results.
